@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoStarter - Final Project</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0fdf4; margin: 0; padding: 20px; color: #1f2937; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 20px 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); margin-bottom: 30px; border: 1px solid #e5e7eb; }
+        .brand h1 { margin: 0; color: #16a34a; font-size: 26px; letter-spacing: -0.5px; }
+        .subtitle { color: #6b7280; font-size: 14px; margin-top: 2px; display: block; }
+        
+        .wallet-info { text-align: right; }
+        .btn-connect { background: #16a34a; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-connect:hover { background: #15803d; }
+        .balances { display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end; font-size: 14px; font-weight: 600; }
+        .tag-eco { color: #15803d; background: #dcfce7; padding: 4px 10px; border-radius: 20px; border: 1px solid #bbf7d0; }
+        .tag-eth { color: #374151; background: #f3f4f6; padding: 4px 10px; border-radius: 20px; border: 1px solid #e5e7eb; }
+
+        .create-btn { display: block; width: 100%; background: #2563eb; color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 30px; text-align: center; transition: 0.2s; }
+        .create-btn:hover { background: #1d4ed8; }
+
+        .form-box { background: white; padding: 30px; border-radius: 16px; margin-bottom: 30px; display: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb; }
+        .form-title { margin-top: 0; color: #111827; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; transition: 0.2s; }
+        input:focus, textarea:focus { border-color: #2563eb; outline: none; ring: 2px solid #93c5fd; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        
+        .card { background: white; border-radius: 16px; overflow: hidden; border: 1px solid #e5e7eb; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .card-img { height: 160px; background: #e5e7eb; object-fit: cover; width: 100%; }
+        .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card h3 { margin: 0 0 10px 0; font-size: 18px; color: #111827; }
+        .desc { font-size: 14px; color: #6b7280; margin-bottom: 15px; flex-grow: 1; }
+        
+        .stats { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: #4b5563; margin-bottom: 8px; }
+        .progress-bg { height: 8px; background: #f3f4f6; border-radius: 4px; overflow: hidden; margin-bottom: 15px; }
+        .progress-bar { height: 100%; background: #16a34a; border-radius: 4px; transition: width 0.5s ease; }
+        
+        .donate-area { display: flex; gap: 10px; margin-top: auto; }
+        .donate-input { width: 80px; padding: 8px; font-size: 13px; }
+        .btn-donate { flex-grow: 1; background: #16a34a; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-donate:hover { background: #15803d; }
+        
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-bottom: 10px; }
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-closed { background: #fee2e2; color: #991b1b; }
+        .badge-success { background: #16a34a; color: white; }
+        .card.promoted {
+            border: 2px solid #f1c40f;
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.4);
+            position: relative;
+        }
+        .promoted-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f1c40f;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn-promote {
+            background: #f39c12; 
+            color: white; 
+            border: none; 
+            width: 100%; 
+            padding: 8px; 
+            margin-top: 5px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 12px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-promote:hover { background: #d35400; }
+
+        .loading { text-align: center; color: #6b7280; margin-top: 50px; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="brand">
+            <h1>🌱 EcoStarter</h1>
+            <span class="subtitle">Decentralized Crowdfunding Platform</span>
+        </div>
+        <div class="wallet-info">
+            <button id="connectBtn" class="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+            <div id="balanceBox" class="balances" style="display: none;">
+                <span id="ethBalance" class="tag-eth">0 ETH</span>
+                <span id="ecoBalance" class="tag-eco">0 ECO</span>
+            </div>
+        </div>
+    </div>
+
+    <button class="create-btn" onclick="toggleForm()">+ Start New Campaign</button>
+
+    <div id="createForm" class="form-box">
+        <h2 class="form-title">🚀 Create Campaign</h2>
+        <div class="input-group">
+            <label>Title</label>
+            <input type="text" id="cTitle" placeholder="e.g. Save the Forests">
+        </div>
+        <div class="input-group">
+            <label>Description</label>
+            <textarea id="cDesc" rows="3" placeholder="Explain your project..."></textarea>
+        </div>
+        <div class="input-group">
+            <label>Target Amount (ETH)</label>
+            <input type="number" id="cTarget" step="0.01" placeholder="e.g. 10">
+        </div>
+        <div class="input-group">
+            <label>Deadline (End Date)</label>
+            <input type="date" id="cDate">
+        </div>
+        <div class="input-group">
+            <label>Image URL</label>
+            <input type="text" id="cImage" placeholder="https://..." value="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=500&q=60">
+        </div>
+        <button class="btn-connect" style="width: 100%" onclick="createCampaign()">Publish Campaign</button>
+    </div>
+
+    <div id="campaignsGrid" class="grid">
+        <div class="loading">Please connect your wallet to view campaigns...</div>
+    </div>
+</div>
+
+<script>
+    // address
+    const TOKEN_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+    const CROWD_ADDRESS = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+    // ==========================================
+
+    const TOKEN_ABI = [
+        "function balanceOf(address) view returns (uint256)",
+        "function symbol() view returns (string)",
+        "function approve(address spender, uint256 amount) public returns (bool)"
+    ];
+
+    const CROWD_ABI = [
+        "function createCampaign(address _owner, string _title, string _description, uint256 _target, uint256 _deadline, string _image) public returns (uint256)",
+        "function donateToCampaign(uint256 _id) public payable",
+        "function promoteCampaign(uint256 _id) public",
+        "function getCampaigns() public view returns (tuple(address owner, string title, string description, uint256 target, uint256 deadline, uint256 amountCollected, string image, address[] donators, uint256[] donations, bool isPromoted)[])"
+    ];
+
+    let provider, signer, tokenContract, crowdContract;
+    let userAddress;
+
+    async function connectWallet() {
+        if (!window.ethereum) return alert("Please install MetaMask!");
+        
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+
+        tokenContract = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, signer);
+        crowdContract = new ethers.Contract(CROWD_ADDRESS, CROWD_ABI, signer);
+
+        document.getElementById("connectBtn").innerText = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+        document.getElementById("balanceBox").style.display = "flex";
+        
+        updateBalances();
+        loadCampaigns();
+
+        window.ethereum.on('accountsChanged', connectWallet);
+    }
+
+    async function updateBalances() {
+        if (!userAddress) return;
+        
+        const ethBal = await provider.getBalance(userAddress);
+        document.getElementById("ethBalance").innerText = parseFloat(ethers.formatEther(ethBal)).toFixed(3) + " ETH";
+
+        try {
+            const tokenBal = await tokenContract.balanceOf(userAddress);
+            document.getElementById("ecoBalance").innerText = parseFloat(ethers.formatEther(tokenBal)).toFixed(1) + " ECO";
+        } catch (e) { console.error("Token Error:", e); }
+    }
+
+    async function createCampaign() {
+        try {
+            const title = document.getElementById("cTitle").value;
+            const desc = document.getElementById("cDesc").value;
+            const targetEth = document.getElementById("cTarget").value;
+            const dateStr = document.getElementById("cDate").value;
+            const image = document.getElementById("cImage").value;
+
+            if (!title || !targetEth || !dateStr) return alert("Please fill all fields!");
+
+            const targetWei = ethers.parseEther(targetEth);
+            const deadline = Math.floor(new Date(dateStr).getTime() / 1000);
+
+            if (deadline < Math.floor(Date.now() / 1000)) return alert("Date must be in the future!");
+
+            const tx = await crowdContract.createCampaign(userAddress, title, desc, targetWei, deadline, image);
+            alert("Transaction sent! Please wait...");
+            await tx.wait();
+            
+            alert("Campaign Created!");
+            toggleForm();
+            loadCampaigns();
+        } catch (err) {
+            console.error(err);
+            alert("Error: " + (err.reason || err.message));
+        }
+    }
+
+    async function loadCampaigns() {
+        const grid = document.getElementById("campaignsGrid");
+        grid.innerHTML = '<div class="loading">Loading campaigns...</div>';
+
+        try {
+            const campaigns = await crowdContract.getCampaigns();
+            grid.innerHTML = "";
+
+            if (campaigns.length === 0) {
+                grid.innerHTML = '<div class="loading">No active campaigns found. Start one!</div>';
+                return;
+            }
+
+            campaigns.forEach((camp, index) => {
+                const collected = ethers.formatEther(camp.amountCollected);
+                const target = ethers.formatEther(camp.target);
+                const progress = Math.min((collected / target) * 100, 100);
+                
+                const now = Math.floor(Date.now() / 1000);
+                const isClosed = Number(camp.deadline) < now;
+                const isGoalReached = parseFloat(collected) >= parseFloat(target);
+
+                let statusBadge = `<span class="badge badge-active">Active</span>`;
+                if (isGoalReached) statusBadge = `<span class="badge badge-success">🎉 Goal Reached!</span>`;
+                if (isClosed) statusBadge = `<span class="badge badge-closed">Closed</span>`;
+
+                const promotedClass = camp.isPromoted ? "promoted" : "";
+                const promotedLabel = camp.isPromoted ? `<div class="promoted-badge">⭐ Featured</div>` : "";
+
+                const date = new Date(Number(camp.deadline) * 1000).toLocaleDateString();
+
+                const html = `
+                <div class="card ${promotedClass}">
+                    ${promotedLabel}
+                    <img src="${camp.image}" class="card-img" alt="img">
+                    <div class="card-body">
+                        ${statusBadge}
+                        <h3>${camp.title}</h3>
+                        <p class="desc">${camp.description}</p>
+                        
+                        <div class="stats">
+                            <span>Raised: ${collected} ETH</span>
+                            <span>Goal: ${target} ETH</span>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-bar" style="width: ${progress}%; background: ${isGoalReached ? '#f1c40f' : '#16a34a'}"></div>
+                        </div>
+                        <div class="stats">
+                            <span>Ends: ${date}</span>
+                        </div>
+
+                        ${!isClosed ? `
+                        <div class="donate-area">
+                            <input type="number" id="donateAmount-${index}" class="donate-input" placeholder="0.1" step="0.01">
+                            <button class="btn-donate" onclick="donate(${index})">Donate</button>
+                        </div>
+                        
+                        ${!camp.isPromoted ? `<button class="btn-promote" onclick="promote(${index})">⭐ Promote (50 ECO)</button>` : ""}
+                        
+                        ` : `<button class="btn-donate" disabled style="background:#ccc; cursor:not-allowed">Campaign Ended</button>`}
+                    </div>
+                </div>`;
+                grid.innerHTML += html;
+            });
+        } catch (err) {
+            console.error(err);
+            grid.innerHTML = '<div class="loading" style="color:red">Error loading. Check console.</div>';
+        }
+    }
+
+    async function donate(id) {
+        try {
+            const amountInput = document.getElementById(`donateAmount-${id}`);
+            const amountEth = amountInput.value || "0.1";
+            const amountWei = ethers.parseEther(amountEth);
+
+            const tx = await crowdContract.donateToCampaign(id, { value: amountWei });
+            alert("Donation sent! Waiting...");
+            await tx.wait();
+            
+            alert(`🎉 Donation successful! +${amountEth * 100} ECO tokens received.`);
+            amountInput.value = "";
+            updateBalances();
+            loadCampaigns();
+        } catch (err) {
+            console.error(err);
+            alert("Error: " + (err.reason || err.message));
+        }
+    }
+
+    async function promote(id) {
+        try {
+            const cost = ethers.parseEther("50"); 
+            const balance = await tokenContract.balanceOf(userAddress);
+            if (balance < cost) return alert("You need 50 ECO tokens!");
+
+            const confirm = window.confirm("Promote for 50 ECO? (Requires 2 transactions)");
+            if (!confirm) return;
+
+            alert("Step 1: Approving 50 ECO...");
+            const txApprove = await tokenContract.approve(CROWD_ADDRESS, cost);
+            await txApprove.wait();
+
+            alert("Step 2: Promoting Campaign...");
+            const txPromote = await crowdContract.promoteCampaign(id);
+            await txPromote.wait();
+
+            alert("🚀 Success! Campaign is now Featured.");
+            updateBalances();
+            loadCampaigns();
+
+        } catch (err) {
+            console.error(err);
+            alert("Error: " + (err.reason || err.message));
+        }
+    }
+
+    function toggleForm() {
+        const form = document.getElementById("createForm");
+        form.style.display = form.style.display === "block" ? "none" : "block";
+    }
+
+    window.addEventListener('load', async () => {
+        if (window.ethereum) {
+            const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+            if (accounts.length > 0) connectWallet();
+        }
+    });
+</script>
+
+</body>
+</html>
