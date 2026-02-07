@@ -165,3 +165,22 @@ npx hardhat test
 ```
 
 ---
+
+
+## 🔐 Smart Contract Logic Highlights
+
+* Separation of concerns between token and crowdfunding logic
+* Controlled token minting via ownership transfer
+* On-chain fee enforcement
+* Secure reward distribution
+* Approval-based token spending for promotion feature
+
+---
+
+## 📊 Project Status
+
+* ✅ Fully functional smart contracts
+* ✅ ERC-20 reward token implemented
+* ✅ Frontend integrated with blockchain
+* ✅ Business logic deployed and tested
+* ✅ Ready for demonstration and evaluation
