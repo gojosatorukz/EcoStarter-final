@@ -4,7 +4,6 @@
 
 **Course:** Blockchain 1
 **Students:**
-
 * Rashiduly Bekzat
 * Toilybekov Assylkhan
 * Kadyrbai Tolganai
@@ -13,27 +12,23 @@
 
 ## 📌 Introduction
 
-EcoStarter is a full-stack Web3 decentralized application (DApp) designed to solve key problems of traditional crowdfunding platforms — lack of transparency, high intermediary fees, and low user engagement.
+**EcoStarter** is a full-stack Web3 decentralized application (DApp) designed to solve key problems of traditional crowdfunding platforms: lack of transparency, high intermediary fees, and low user engagement.
 
-By leveraging Ethereum smart contracts, EcoStarter enables trustless fundraising, automated money flow, and instant ERC-20 token rewards for donors.
-
-All critical logic is executed on-chain, ensuring security, transparency, and immutability.
+By leveraging Ethereum smart contracts, EcoStarter enables trustless fundraising, automated money flow, and instant **ERC-20 token rewards** for donors. All critical logic is executed on-chain, ensuring security and immutability.
 
 ---
 
 ## 🎯 Problem & Solution
 
 ### Problems with Traditional Crowdfunding
-
-* High platform fees reduce funds for campaign creators
-* Opaque fund management reduces donor trust
-* Donors receive no immediate incentives
+* ❌ **High Fees:** Platforms charge high fees, reducing funds for creators.
+* ❌ **Lack of Trust:** Donors cannot track how funds are used.
+* ❌ **No Incentives:** Donors rarely receive immediate value.
 
 ### EcoStarter Solution
-
-* 🔍 **Transparency:** All transactions are recorded on Ethereum
-* 🤖 **Automation:** Smart contracts handle payouts and fees
-* 🪙 **Incentives:** Donors receive instant ECO token rewards
+* ✅ **Transparency:** All transactions are immutable on Ethereum.
+* ✅ **Automation:** Smart contracts handle payouts and fees automatically.
+* ✅ **Rewards:** Donors receive **ECO Tokens** instantly upon contribution.
 
 ---
 
@@ -41,164 +36,132 @@ All critical logic is executed on-chain, ensuring security, transparency, and im
 
 EcoStarter follows a standard Web3 three-layer architecture:
 
-### Smart Contracts (Backend)
+### 1. Smart Contracts (Backend)
+* **`EcoToken.sol`**: An ERC-20 reward token. Minting is restricted and controlled strictly by the Crowdfunding contract logic.
+* **`CrowdFunding.sol`**: Manages campaign creation, donations, 5% platform fee deduction, and automatic token distribution.
 
-* **EcoToken.sol**
+### 2. Frontend (Client)
+* Built with **HTML, CSS, and JavaScript**.
+* Uses **Ethers.js (v6)** to communicate with the blockchain via JSON-RPC.
+* Updates the UI in real-time based on transaction receipts.
 
-  * ERC-20 reward token
-  * Minting controlled by the crowdfunding contract
-
-* **CrowdFunding.sol**
-
-  * Campaign creation and management
-  * Donation handling
-  * Platform fee logic
-  * Reward token distribution
-  * Campaign promotion logic
-
-### Frontend (Client)
-
-* HTML, CSS, JavaScript
-* Ethers.js for blockchain communication
-* Real-time UI updates after transactions
-
-### Wallet & Network
-
-* MetaMask for wallet integration
-* Hardhat Localhost network for development and testing
+### 3. Wallet & Network
+* **MetaMask** is used for transaction signing.
+* **Hardhat Localhost** serves as the development blockchain.
 
 ---
 
 ## 🚀 Core Features
 
-* 📣 Create decentralized crowdfunding campaigns
-* 💸 Donate ETH directly via smart contracts
-* 🪙 Receive ECO tokens instantly on donation
-* 💼 Automatic 5% platform fee deduction
-* ⭐ Promote campaigns using ECO tokens
-* 🔄 Real-time balance and campaign status updates
+* 📣 **Create Campaigns:** Launch projects with specific targets and deadlines.
+* 💸 **Donate ETH:** Direct peer-to-contract transfers.
+* 🪙 **Earn Rewards:** Get **100 ECO** tokens for every 1 ETH donated.
+* 💼 **Platform Fee:** Automatic **5% commission** sent to the platform owner.
+* ⭐ **Promote:** Spend **50 ECO** tokens to feature a campaign (Gold Border).
+* 🔄 **Live Status:** Visual indicators for "Active", "Goal Reached", or "Closed" campaigns.
 
 ---
 
 ## 🪙 Tokenomics & Business Model
 
 ### ECO Token Utility
-
-**Earn:**
-
-* Donate **1 ETH → Receive 100 ECO**
-
-**Spend:**
-
-* Pay **50 ECO → Promote campaign (Gold Border / Featured)**
+* **Earn:** Donate **1 ETH** → Receive **100 ECO**.
+* **Spend:** Pay **50 ECO** → Promote campaign (Featured Status).
 
 ### Platform Revenue Model
-
-* 5% platform fee from each donation
-* 95% of funds go directly to the campaign owner
-* Fee logic enforced on-chain by smart contracts
-
-This ensures sustainability while maintaining transparency.
+The smart contract enforces a sustainable business model:
+* **5%** of every donation is sent to the Platform Admin.
+* **95%** goes directly to the Campaign Creator.
 
 ---
 
 ## 🛠 Technology Stack
 
-* **Solidity** — Smart contract development
-* **Hardhat** — Local blockchain, testing & deployment
-* **Ethers.js (v6)** — Frontend ↔ Blockchain integration
-* **OpenZeppelin** — ERC-20 standard implementation
-* **MetaMask** — Wallet & transaction signing
+* **Solidity:** Smart Contract Development (v0.8.x)
+* **Hardhat:** Local Blockchain environment
+* **Ethers.js:** Blockchain Interaction
+* **OpenZeppelin:** Standard ERC-20 Implementation
+* **MetaMask:** Wallet Provider
 
 ---
 
-## ⚙️ Local Setup & Deployment
+## ⚙️ Installation & Deployment
 
-### 1. Install Dependencies
-
+### 1. Clone & Install
 ```bash
+git clone https://github.com/gojosatorukz/EcoStarter-final.git
+cd Final_Project_EcoStarter
 npm install
+
 ```
 
 ### 2. Start Local Blockchain
 
 ```bash
 npx hardhat node
+
 ```
+
+*Keep this terminal running!*
 
 ### 3. Deploy Smart Contracts
 
+Open a second terminal:
+
 ```bash
 npx hardhat run scripts/deploy.js --network localhost
+
 ```
 
 ### 4. Configure Frontend
 
-Copy deployed addresses into:
+Copy the **Token** and **Crowdfunding** addresses from the terminal output and paste them into `frontend/index.html`:
+
+```javascript
+const TOKEN_ADDRESS = "0x...";
+const CROWD_ADDRESS = "0x...";
 
 ```
-frontend/index.html
-```
-
-Set:
-
-* `TOKEN_ADDRESS`
-* `CROWD_ADDRESS`
 
 ---
 
-## 🖥 Running the Frontend
+## 💰 How to Get Test ETH
+
+Since this project runs on the **Hardhat Localhost Network**, you do not need a faucet.
+
+1. When you run `npx hardhat node`, the terminal generates **20 test accounts**.
+2. Each account is pre-funded with **10,000 ETH**.
+3. **To use them in MetaMask:**
+* Copy the `Private Key` of Account #0 (Admin) or Account #1 (User) from the terminal.
+* Open MetaMask -> Click on Account Icon -> **Import Account**.
+* Paste the Private Key.
+* Ensure MetaMask is connected to **Localhost 8545** (Chain ID: 31337).
+
+
+
+---
+
+## 🖥 Running the Application
+
+Start the local server:
 
 ```bash
-cd frontend
-npx http-server
-```
-
-Open in browser:
+npx http-server frontend
 
 ```
-http://127.0.0.1:8080
-```
 
-MetaMask configuration:
-
-* Network: Localhost 8545
-* Chain ID: 31337
+Open your browser at: `http://127.0.0.1:8080`
 
 ---
 
 ## 🧪 Automated Testing
 
-Run the test suite:
+We have implemented automated tests to verify the fee logic and token minting.
+Run the tests:
 
 ```bash
 npx hardhat test
+
 ```
 
-Tests validate:
-
-* Campaign creation
-* Donation handling
-* Amount collected tracking
-* Platform fee logic
-* Core crowdfunding flow
-
 ---
-
-## 🔐 Smart Contract Logic Highlights
-
-* Separation of concerns between token and crowdfunding logic
-* Controlled token minting via ownership transfer
-* On-chain fee enforcement
-* Secure reward distribution
-* Approval-based token spending for promotion feature
-
----
-
-## 📊 Project Status
-
-* ✅ Fully functional smart contracts
-* ✅ ERC-20 reward token implemented
-* ✅ Frontend integrated with blockchain
-* ✅ Business logic deployed and tested
-* ✅ Ready for demonstration and evaluation
